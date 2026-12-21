@@ -24,6 +24,7 @@ let sepet = sepetiOku();
 const urunListesi = document.querySelector("#urun-listesi");
 const menuDurum = document.querySelector("#menu-durum");
 const istekYolu = document.querySelector("#istek-yolu");
+const tekrarButon = document.querySelector("#tekrar-buton");
 const kurBilgisi = document.querySelector("#kur-bilgisi");
 const kategoriButonlari = document.querySelector("#kategori-butonlari");
 const aramaFormu = document.querySelector("#arama-formu");
@@ -130,6 +131,7 @@ async function menuyuYukle(baslatan) {
   filtreButonlariniIsaretle();
   istekYolu.textContent = "İstek: " + urunYoluOlustur(filtreler);
   durumYaz(menuDurum, "Yükleniyor...", "yukleniyor");
+  tekrarButon.classList.add("gizli");
   urunListesi.replaceChildren();
   if (baslatan) {
     baslatan.disabled = true;
@@ -139,6 +141,7 @@ async function menuyuYukle(baslatan) {
     listeyiCiz(urunler);
   } catch (hata) {
     durumYaz(menuDurum, hataMesaji(hata), "hata");
+    tekrarButon.classList.remove("gizli");
   } finally {
     if (baslatan) {
       baslatan.disabled = false;
@@ -165,6 +168,7 @@ function kategoriButonlariniOlustur() {
 async function ilkYukleme() {
   istekYolu.textContent = "İstek: " + urunYoluOlustur(filtreler);
   durumYaz(menuDurum, "Yükleniyor...", "yukleniyor");
+  tekrarButon.classList.add("gizli");
   try {
     const [urunler, gelenKurlar] = await Promise.all([urunleriGetir(), kurlariGetir()]);
     tumUrunler = urunler;
@@ -173,6 +177,7 @@ async function ilkYukleme() {
     listeyiCiz(urunler);
   } catch (hata) {
     durumYaz(menuDurum, hataMesaji(hata), "hata");
+    tekrarButon.classList.remove("gizli");
   }
   sepetiYenile();
 }
@@ -268,6 +273,16 @@ export function musteriBaslat() {
       menuyuYukle(buton);
     });
   }
+
+  // Sunucu uykudan uyanırken ilk istek düşebilir; sayfayı yenilemeden yeniden denenir.
+  // Ürünler hiç gelmediyse kurlarla birlikte baştan yüklenir.
+  tekrarButon.addEventListener("click", () => {
+    if (tumUrunler.length === 0) {
+      ilkYukleme();
+    } else {
+      menuyuYukle(tekrarButon);
+    }
+  });
 
   siparisFormu.addEventListener("submit", siparisiGonder);
   takipFormu.addEventListener("submit", siparisiSorgula);
