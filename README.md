@@ -29,6 +29,7 @@ Yakamoz Kafe için iki sekmeli bir ön yüz: müşteriler menüyü inceleyip mas
 
 **Müşteri sekmesi**
 - Menü ve döviz kurları sayfa açılınca `Promise.all` ile aynı anda istenir; fiyatlar TL, avro ve dolar olarak gösterilir (`85 TL · ≈ 1,54 € · ≈ 1,67 $`), kurun tarihi listenin üstünde yazar.
+- Menü yüklenemezse (bağlantı yok, sunucu cevap vermiyor) hata mesajının altında "Tekrar dene" düğmesi çıkar; sayfa yenilenmeden istek yeniden gönderilir.
 - Döviz kuru alınamazsa menü yine görünür, fiyatlar yalnızca TL yazılır ve "Döviz kurları şu an alınamıyor." uyarısı çıkar.
 - Kategori butonları, arama kutusu, "Yalnızca vejetaryen", "Yalnızca stokta olanlar" ve fiyata göre artan/azalan sıralama. Her seçim API'ye sorgu parametresi olarak gider; seçilmeyen filtre adrese eklenmez. Gönderilen istek yolu listenin üstünde görünür.
 - Stokta olmayan ürünler soluk görünür, "Tükendi" yazar ve sepete eklenemez.
@@ -78,4 +79,4 @@ Uygulama http://localhost:5173 adresinde açılır ve geliştirme sırasında `h
 
 ## Bilinen sınırlar
 
-API, Render'ın ücretsiz planında çalışıyor. Bu planda sunucu 15 dakika istek almazsa uyur; uyuyan sunucuya gelen ilk istekte sunucu yeniden başlar ve cevap bir dakikaya kadar gecikebilir, bu sırada uygulamada "Yükleniyor..." görünür. Ayrıca veriler sunucunun diskindeki JSON dosyalarında tutulduğu için kalıcı değildir: sunucu yeniden başladığında ya da yeniden yayınlandığında (uyuyup uyandığında da) dosyalar depodaki ilk haline döner; sonradan eklenen ürünler ve siparişler kaybolur. Gerçek bir uygulamada bu veriler bir veritabanında ya da kalıcı bir diskte tutulur.
+API, Render'ın ücretsiz planında çalışıyor. Bu planda sunucu 15 dakika istek almazsa uyur; uyuyan sunucuya gelen ilk istekte sunucu yeniden başlar ve cevap bir dakikaya kadar gecikebilir, bu sırada uygulamada "Yükleniyor..." görünür. İstek bu sırada başarısız olursa "Tekrar dene" düğmesiyle yeniden gönderilebilir. Ayrıca veriler sunucunun diskindeki JSON dosyalarında tutulduğu için kalıcı değildir: sunucu yeniden başladığında ya da yeniden yayınlandığında (uyuyup uyandığında da) dosyalar depodaki ilk haline döner; sonradan eklenen ürünler ve siparişler kaybolur. Gerçek bir uygulamada bu veriler bir veritabanında ya da kalıcı bir diskte tutulur.
